@@ -154,18 +154,236 @@ a {
 .hero-canvas-wrap {
   position: relative;
   width: 100%;
-  height: 430px;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem 1rem;
   border-radius: var(--radius-lg);
   background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f2ece1 78%);
   border: 1px solid var(--border-hairline);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
+  overflow: visible;
+  box-shadow: var(--shadow-sm);
 }
 
-.hero-canvas-wrap canvas {
-  display: block;
+/* =========================================================
+   INTERACTIVE FLIPPING BOOK (Framer InteractiveBook adapted)
+   ========================================================= */
+.ib-stage {
+  width: 100%;
+  height: 420px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 2500px;
+  cursor: pointer;
+  overflow: visible;
+  outline: none;
+}
+
+.ib-book {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: box-shadow 0.4s ease;
+}
+
+.ib-book.is-closed {
+  box-shadow: 12px 18px 34px -6px rgba(30, 29, 36, 0.28);
+  border-radius: 0 10px 10px 0;
+}
+
+.ib-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ib-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.ib-face-front {
+  border-radius: 0 10px 10px 0;
+}
+
+.ib-face-back {
+  transform: rotateY(180deg) translateZ(0.01px);
+  border-radius: 10px 0 0 10px;
+}
+
+.ib-spine-grad {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 13%;
+  pointer-events: none;
+}
+
+.ib-spine-left {
+  left: 0;
+  background: linear-gradient(to right, rgba(30, 29, 36, 0.14), transparent);
+}
+
+.ib-spine-right {
+  right: 0;
+  background: linear-gradient(to left, rgba(30, 29, 36, 0.14), transparent);
+}
+
+.ib-face-inner {
   width: 100%;
   height: 100%;
+  padding: 1.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.ib-cover {
+  background: linear-gradient(155deg, #282436 0%, #1e1d24 100%);
+  color: #faf7f2;
+  justify-content: center;
+  border: 1px solid rgba(220, 211, 239, 0.2);
+}
+
+.ib-cover-frame {
+  border: 1px solid rgba(220, 211, 239, 0.28);
+  padding: 1.5rem 1.25rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.ib-cover-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-lavender);
+  margin-bottom: 0.75rem;
+}
+
+.ib-cover-title {
+  color: #faf7f2;
+  font-size: 1.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.ib-cover-rule {
+  width: 42px;
+  height: 2px;
+  background: var(--accent-lavender);
+  margin-bottom: 0.85rem;
+}
+
+.ib-cover-sub {
+  font-size: 0.88rem;
+  color: rgba(250, 247, 242, 0.78);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.ib-cover-hint {
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: var(--accent-lavender);
+  font-weight: 500;
+}
+
+.ib-paper {
+  background: #fdfbf7;
+  color: var(--ink-charcoal);
+  border: 1px solid var(--border-hairline);
+  position: relative;
+}
+
+.ib-page-meta {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent-plum);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.ib-page-heading {
+  font-size: 1.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.ib-page-body {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.ib-page-quote {
+  margin-top: auto;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--accent-plum);
+  font-size: 0.98rem;
+  font-style: italic;
+  color: var(--ink-charcoal);
+}
+
+.ib-diff-box {
+  padding: 0.55rem 0.7rem;
+  border-radius: 6px;
+  margin-bottom: 0.6rem;
+  font-size: 0.82rem;
+}
+
+.ib-diff-box p {
+  margin: 0.15rem 0 0;
+}
+
+.ib-diff-orig {
+  background: rgba(166, 50, 50, 0.08);
+  border: 1px solid rgba(166, 50, 50, 0.2);
+}
+
+.ib-diff-sugg {
+  background: rgba(46, 111, 78, 0.09);
+  border: 1px solid rgba(46, 111, 78, 0.22);
+}
+
+.ib-diff-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ib-page-note {
+  margin-top: auto;
+  font-size: 0.76rem;
+  color: var(--ink-subtle);
+}
+
+.ib-page-num {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 1rem;
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  color: var(--ink-subtle);
+}
+
+.ib-controls {
+  margin-top: 0.35rem;
+  text-align: center;
+}
+
+.ib-status {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-weight: 500;
 }
 
 @media (max-width: 920px) {
@@ -173,7 +391,10 @@ a {
     grid-template-columns: 1fr;
   }
   .hero-canvas-wrap {
-    height: 320px;
+    min-height: 380px;
+  }
+  .ib-stage {
+    height: 340px;
   }
 }
 

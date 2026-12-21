@@ -171,11 +171,11 @@ export async function renderLanding(container) {
       if (strip) strip.innerHTML = `<div class="paper-card drag-card text-muted">Connect the Flask API to load live community stories.</div>`;
     });
 
-  // Lazy-load Three.js Hero Book
+  // Lazy-load Interactive Flipping Book
   const canvasWrap = document.getElementById("hero-book-canvas");
   if (canvasWrap) {
-    const { mountHeroBook } = await import("../three/heroBook.js");
-    return mountHeroBook(canvasWrap);
+    const { mountInteractiveBook } = await import("../components/interactiveBook.js");
+    return mountInteractiveBook(canvasWrap);
   }
   return () => {};
 }
