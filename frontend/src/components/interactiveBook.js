@@ -137,8 +137,8 @@ export function mountInteractiveBook(container) {
   let flippedCount = 0;
   let isAnimating = false;
 
-  const getBookWidth = () => (window.innerWidth < 640 ? 220 : 285);
-  const getBookHeight = () => (window.innerWidth < 640 ? 320 : 410);
+  const getBookWidth = () => (window.innerWidth < 640 ? 175 : 240);
+  const getBookHeight = () => (window.innerWidth < 640 ? 260 : 355);
 
   container.innerHTML = `
     <div class="ib-stage" id="ib-stage" role="button" tabindex="0" aria-label="Interactive flipping book. Click to turn pages.">

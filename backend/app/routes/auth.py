@@ -56,6 +56,21 @@ def logout():
     return resp, 200
 
 
+@auth_bp.post("/auth/demo-login")
+@limiter.limit("30 per minute")
+def demo_login():
+    from app.seed import seed_demo_data
+
+    data = request.get_json(silent=True) or {}
+    role_key = (data.get("role") or "writer").strip().lower()
+    seeded = seed_demo_data()
+    user = seeded["admin"] if role_key == "admin" else seeded["writer"]
+    token = create_access_token(identity=str(user.id))
+    resp = jsonify({"user": user.to_dict(include_email=True), "access_token": token})
+    set_access_cookies(resp, token)
+    return resp, 200
+
+
 @auth_bp.get("/auth/me")
 def me():
     user = get_current_user()

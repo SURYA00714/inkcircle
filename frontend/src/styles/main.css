@@ -133,8 +133,8 @@ a {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 3rem;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 2.5rem;
   align-items: center;
 }
 
@@ -154,16 +154,16 @@ a {
 .hero-canvas-wrap {
   position: relative;
   width: 100%;
-  min-height: 460px;
+  min-height: 440px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem 1rem 1rem;
+  padding: 1.5rem 1.25rem 1.25rem;
   border-radius: var(--radius-lg);
-  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f2ece1 78%);
+  background: radial-gradient(circle at 50% 48%, #ffffff 0%, var(--bg-ivory-alt) 68%, var(--bg-ivory) 100%);
   border: 1px solid var(--border-hairline);
-  overflow: visible;
+  overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
 

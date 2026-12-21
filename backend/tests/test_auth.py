@@ -79,3 +79,17 @@ def test_register_login_me_profile_logout(client):
     # Logout
     out_res = client.post("/api/auth/logout")
     assert out_res.status_code == 200
+
+
+def test_demo_login_and_seeded_feed(client):
+    demo_w = client.post("/api/auth/demo-login", json={"role": "writer"})
+    assert demo_w.status_code == 200
+    assert demo_w.get_json()["user"]["role"] == "writer"
+
+    demo_a = client.post("/api/auth/demo-login", json={"role": "admin"})
+    assert demo_a.status_code == 200
+    assert demo_a.get_json()["user"]["role"] == "admin"
+
+    feed = client.get("/api/community/writings")
+    assert feed.status_code == 200
+    assert feed.get_json()["total"] >= 4

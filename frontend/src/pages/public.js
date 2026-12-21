@@ -526,6 +526,13 @@ export function renderLogin(container, navigate) {
               </div>
               <button class="btn btn-primary w-100" type="submit">Sign In</button>
             </form>
+            <div class="mt-3 pt-3 border-top">
+              <div class="small text-muted mb-2">Instant Access (One-Click Demo):</div>
+              <div class="d-flex gap-2">
+                <button id="demo-writer-btn" class="btn btn-outline-secondary btn-sm flex-fill" type="button">Demo Writer</button>
+                <button id="demo-admin-btn" class="btn btn-outline-secondary btn-sm flex-fill" type="button">Demo Admin</button>
+              </div>
+            </div>
             <p class="mt-3 mb-0 small text-muted">
               New to InkCircle? <a href="/register" data-route="/register" style="text-decoration:underline;">Create an account</a>
             </p>
@@ -549,6 +556,20 @@ export function renderLogin(container, navigate) {
       showToast(err.message, "error");
     }
   });
+
+  const handleDemo = async (role) => {
+    try {
+      const res = await apiClient.post("/auth/demo-login", { role });
+      setUser(res.user, res.access_token);
+      showToast(`Signed in as ${res.user.name}.`, "success");
+      navigate(role === "admin" ? "/admin" : "/dashboard");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  document.getElementById("demo-writer-btn")?.addEventListener("click", () => handleDemo("writer"));
+  document.getElementById("demo-admin-btn")?.addEventListener("click", () => handleDemo("admin"));
 }
 
 export function renderRegister(container, navigate) {

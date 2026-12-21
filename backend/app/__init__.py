@@ -41,4 +41,12 @@ def create_app(config_name: str | None = None) -> Flask:
     register_blueprints(app)
     register_error_handlers(app)
 
+    @app.cli.command("seed")
+    def seed_command():
+        """Seed demo accounts, sample writings across genres, and initial analytics."""
+        from app.seed import seed_demo_data
+
+        seed_demo_data()
+        print("InkCircle demo content seeded successfully.")
+
     return app
