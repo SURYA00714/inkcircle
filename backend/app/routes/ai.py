@@ -4,6 +4,7 @@ from app.extensions import limiter
 from app.models import AIFeedback
 from app.services.ai_service import (
     analyze_writing,
+    get_ai_status,
     serialize_feedback,
     update_suggestion_status,
 )
@@ -11,6 +12,11 @@ from app.services.writing_service import get_owned_writing
 from app.utils.auth import get_current_user
 
 ai_bp = Blueprint("ai", __name__, url_prefix="/api/ai")
+
+
+@ai_bp.get("/status")
+def ai_status():
+    return jsonify(get_ai_status()), 200
 
 
 @ai_bp.post("/analyze/<int:writing_id>")

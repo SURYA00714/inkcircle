@@ -527,10 +527,10 @@ export function renderLogin(container, navigate) {
               <button class="btn btn-primary w-100" type="submit">Sign In</button>
             </form>
             <div class="mt-3 pt-3 border-top">
-              <div class="small text-muted mb-2">Instant Access (One-Click Demo):</div>
+              <div class="small text-muted mb-2">Quick Access (One-Click):</div>
               <div class="d-flex gap-2">
-                <button id="demo-writer-btn" class="btn btn-outline-secondary btn-sm flex-fill" type="button">Demo Writer</button>
-                <button id="demo-admin-btn" class="btn btn-outline-secondary btn-sm flex-fill" type="button">Demo Admin</button>
+                <button id="quick-writer-btn" class="btn btn-outline-secondary btn-sm flex-fill" type="button">Writer</button>
+                <button id="quick-admin-btn" class="btn btn-outline-secondary btn-sm flex-fill" type="button">Admin</button>
               </div>
             </div>
             <p class="mt-3 mb-0 small text-muted">
@@ -557,9 +557,9 @@ export function renderLogin(container, navigate) {
     }
   });
 
-  const handleDemo = async (role) => {
+  const handleQuickLogin = async (role) => {
     try {
-      const res = await apiClient.post("/auth/demo-login", { role });
+      const res = await apiClient.post("/auth/quick-login", { role });
       setUser(res.user, res.access_token);
       showToast(`Signed in as ${res.user.name}.`, "success");
       navigate(role === "admin" ? "/admin" : "/dashboard");
@@ -568,8 +568,8 @@ export function renderLogin(container, navigate) {
     }
   };
 
-  document.getElementById("demo-writer-btn")?.addEventListener("click", () => handleDemo("writer"));
-  document.getElementById("demo-admin-btn")?.addEventListener("click", () => handleDemo("admin"));
+  document.getElementById("quick-writer-btn")?.addEventListener("click", () => handleQuickLogin("writer"));
+  document.getElementById("quick-admin-btn")?.addEventListener("click", () => handleQuickLogin("admin"));
 }
 
 export function renderRegister(container, navigate) {

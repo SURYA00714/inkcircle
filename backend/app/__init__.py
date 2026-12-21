@@ -43,10 +43,10 @@ def create_app(config_name: str | None = None) -> Flask:
 
     @app.cli.command("seed")
     def seed_command():
-        """Seed demo accounts, sample writings across genres, and initial analytics."""
-        from app.seed import seed_demo_data
+        """Seed initial accounts, sample writings across genres, and analytics."""
+        from app.seed import seed_initial_data
 
-        seed_demo_data()
-        print("InkCircle demo content seeded successfully.")
+        seed_initial_data()
+        print("InkCircle initial content seeded successfully.")
 
     return app

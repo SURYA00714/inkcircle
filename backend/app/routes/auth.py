@@ -56,14 +56,14 @@ def logout():
     return resp, 200
 
 
-@auth_bp.post("/auth/demo-login")
+@auth_bp.post("/auth/quick-login")
 @limiter.limit("30 per minute")
-def demo_login():
-    from app.seed import seed_demo_data
+def quick_login():
+    from app.seed import seed_initial_data
 
     data = request.get_json(silent=True) or {}
     role_key = (data.get("role") or "writer").strip().lower()
-    seeded = seed_demo_data()
+    seeded = seed_initial_data()
     user = seeded["admin"] if role_key == "admin" else seeded["writer"]
     token = create_access_token(identity=str(user.id))
     resp = jsonify({"user": user.to_dict(include_email=True), "access_token": token})

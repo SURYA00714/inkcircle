@@ -6,9 +6,13 @@ import TextAlign from "@tiptap/extension-text-align";
 import Underline from "@tiptap/extension-underline";
 import StarterKit from "@tiptap/starter-kit";
 import { apiClient } from "../api/client.js";
-import { renderFeedbackPanelShell, renderFeedbackReport } from "../components/aiFeedbackPanel.js";
+import {
+  loadAiStatusBadge,
+  renderFeedbackPanelShell,
+  renderFeedbackReport,
+} from "../components/aiFeedbackPanel.js";
 import { getUser } from "../store/auth.js";
-import { escapeHtml, sanitizeHtml, showToast } from "../utils/html.js";
+import { escapeHtml, sanitizeHtml, showApologyModal, showInfoModal, showToast } from "../utils/html.js";
 
 export async function renderEditorPage(container, writingId, navigate) {
   const user = getUser();
@@ -350,12 +354,16 @@ export async function renderEditorPage(container, writingId, navigate) {
         const res = await apiClient.post(endpoint, {});
         currentWriting = res.writing;
         pubBtn.textContent = currentWriting.status === "published" ? "Unpublish" : "Publish";
-        showToast(
-          currentWriting.status === "published" ? "Published to community!" : "Moved back to drafts.",
-          "success"
-        );
+        showInfoModal({
+          title: currentWriting.status === "published" ? "Manuscript Published" : "Moved to Drafts",
+          message:
+            currentWriting.status === "published"
+              ? `"${currentWriting.title}" is now live in the InkCircle community anthology for peer critique and ratings.`
+              : `"${currentWriting.title}" has been unpublished and returned to your private drafts.`,
+          tone: "success",
+        });
       } catch (err) {
-        showToast(err.message, "error");
+        showInfoModal({ title: "Unable to Update Status", message: err.message, tone: "apology" });
       }
     });
   }
@@ -394,8 +402,8 @@ export async function renderEditorPage(container, writingId, navigate) {
     });
   }
 
-  // AI Feedback execution
-  document.getElementById("run-ai-btn").addEventListener("click", async () => {
+  // AI Feedback execution with Apology Pop-up on failure
+  async function runAiAnalysis() {
     const btn = document.getElementById("run-ai-btn");
     try {
       if (!currentWriting) {
@@ -413,14 +421,18 @@ export async function renderEditorPage(container, writingId, navigate) {
         feedback_tone: document.getElementById("ai-tone").value,
       });
       renderFeedbackReport(res.feedback);
+      showToast("AI editorial analysis ready.", "success");
     } catch (err) {
-      showToast(err.message, "error");
+      showApologyModal(err.message, runAiAnalysis);
     } finally {
       btn.disabled = false;
       btn.textContent = "Analyze Current Draft";
     }
-  });
+  }
 
+  document.getElementById("run-ai-btn").addEventListener("click", runAiAnalysis);
+
+  await loadAiStatusBadge();
   await loadLeftDrafts("");
   if (currentWriting) {
     await loadVersions();

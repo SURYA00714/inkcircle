@@ -75,30 +75,30 @@ SAMPLE_WORKS = [
 ]
 
 
-def seed_demo_data() -> dict:
+def seed_initial_data() -> dict:
     writer = User.query.filter_by(email="writer@inkcircle.dev").first()
     if not writer:
         writer = User(
-            name="Elena Vance (Demo Writer)",
+            name="Elena Vance",
             email="writer@inkcircle.dev",
             role="writer",
             bio="Writing literary fiction, lyric poetry, and essays on craft.",
             preferred_genres=["Literary Fiction", "Poetry", "Personal Essay"],
         )
-        writer.set_password("DemoWriter123!")
+        writer.set_password("WriterPass123!")
         db.session.add(writer)
         db.session.flush()
 
     admin = User.query.filter_by(email="admin@inkcircle.dev").first()
     if not admin:
         admin = User(
-            name="Julian Mercer (Demo Admin)",
+            name="Julian Mercer",
             email="admin@inkcircle.dev",
             role="admin",
             bio="InkCircle Managing Editor & Community Moderator.",
             preferred_genres=["Literary Fiction", "Sci-Fi"],
         )
-        admin.set_password("DemoAdmin123!")
+        admin.set_password("AdminPass123!")
         db.session.add(admin)
         db.session.flush()
 

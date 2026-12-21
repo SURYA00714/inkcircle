@@ -1,6 +1,12 @@
 import os
 from datetime import timedelta
 
+from dotenv import load_dotenv
+
+_BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+load_dotenv(os.path.join(_BASE_DIR, ".env"))
+load_dotenv(os.path.join(os.path.dirname(_BASE_DIR), ".env"))
+
 
 def _normalize_db_url(url: str | None) -> str | None:
     if not url:
@@ -42,7 +48,7 @@ class BaseConfig:
     LLM_API_BASE_URL = os.environ.get(
         "LLM_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
     )
-    LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-2.5-flash")
+    LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-3.5-flash-lite")
 
 
 class DevelopmentConfig(BaseConfig):

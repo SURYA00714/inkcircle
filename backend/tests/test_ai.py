@@ -92,3 +92,9 @@ def test_ai_analysis_strategies_and_suggestion_decisions(auth_client):
     hist_res = client.get(f"/api/ai/history/{wid}", headers=headers)
     assert hist_res.status_code == 200
     assert len(hist_res.get_json()["reports"]) == 1
+
+    # AI status endpoint
+    status_res = client.get("/api/ai/status")
+    assert status_res.status_code == 200
+    assert "status" in status_res.get_json()
+    assert "model" in status_res.get_json()

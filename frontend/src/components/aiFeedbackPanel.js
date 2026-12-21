@@ -4,11 +4,14 @@ import { escapeHtml, showToast } from "../utils/html.js";
 export function renderFeedbackPanelShell() {
   return `
     <div class="card">
-      <div class="card-header">
+      <div class="card-header d-flex justify-content-between align-items-start flex-wrap gap-2">
         <div>
           <div class="eyebrow mb-1">AI Writing Assistant</div>
           <h3 class="card-title font-serif" style="font-size:1.35rem;">Editorial Analysis</h3>
         </div>
+        <span id="ai-status-badge" class="badge bg-secondary-lt" title="Checking AI Engine...">
+          Checking AI...
+        </span>
       </div>
       <div class="card-body">
         <div class="row g-2 mb-3">
@@ -44,6 +47,24 @@ export function renderFeedbackPanelShell() {
       </div>
     </div>
   `;
+}
+
+export async function loadAiStatusBadge() {
+  const badge = document.getElementById("ai-status-badge");
+  if (!badge) return;
+  try {
+    const data = await apiClient.get("/ai/status");
+    if (data.status === "online") {
+      badge.className = "badge bg-green-lt";
+      badge.textContent = data.label || "AI Ready";
+    } else {
+      badge.className = "badge bg-yellow-lt";
+      badge.textContent = data.label || "Local Mode";
+    }
+  } catch {
+    badge.className = "badge bg-red-lt";
+    badge.textContent = "AI Offline";
+  }
 }
 
 export function renderFeedbackReport(fb, onUpdated) {

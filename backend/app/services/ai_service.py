@@ -162,15 +162,32 @@ def _heuristic_analysis(
     }
 
 
+def get_ai_status() -> dict:
+    api_key = current_app.config.get("LLM_API_KEY", "")
+    llm_configured = bool(api_key and not api_key.startswith("replace-with"))
+    lt_url = current_app.config.get("LANGUAGETOOL_API_URL", "")
+    return {
+        "llm_configured": llm_configured,
+        "model": current_app.config.get("LLM_MODEL", "gemini-3.5-flash-lite"),
+        "languagetool_enabled": bool(lt_url),
+        "status": "online" if llm_configured else "fallback",
+        "label": (
+            f"AI Ready ({current_app.config.get('LLM_MODEL', 'gemini-3.5-flash-lite')})"
+            if llm_configured
+            else "Local Heuristic Mode"
+        ),
+    }
+
+
 def _call_llm_analysis(
     writing: Writing, feedback_type: str, feedback_tone: str, lt_suggestions: list[dict]
 ) -> dict | None:
     api_key = current_app.config.get("LLM_API_KEY", "")
-    if not api_key or api_key.startswith("replace-with"):
+    if not api_key or api_key.startswith("replace-with") or current_app.config.get("TESTING"):
         return None
 
     base_url = current_app.config.get("LLM_API_BASE_URL", "").rstrip("/")
-    model = current_app.config.get("LLM_MODEL", "gemini-2.5-flash")
+    model = current_app.config.get("LLM_MODEL", "gemini-3.5-flash-lite")
     strategy = _strategy_key(writing.writing_type)
 
     system_prompt = (
@@ -204,44 +221,83 @@ def _call_llm_analysis(
                     },
                 ],
             },
-            timeout=20,
+            timeout=25,
         )
-        if resp.status_code != 200:
-            return None
+    except requests.Timeout:
+        raise APIError(
+            "We apologize—the AI editorial service took too long to respond. Please try again in a moment.",
+            504,
+            {"code": "AI_TIMEOUT"},
+        )
+    except requests.RequestException:
+        raise APIError(
+            "We apologize—we could not reach the AI editorial service right now. Please check your connection and try again.",
+            503,
+            {"code": "AI_UNREACHABLE"},
+        )
+
+    if resp.status_code in (401, 403):
+        raise APIError(
+            "We apologize—the AI service could not authenticate this request. Please verify the configured API key.",
+            502,
+            {"code": "AI_AUTH_ERROR"},
+        )
+    if resp.status_code == 429:
+        raise APIError(
+            "We apologize—the AI editorial service is currently experiencing high demand (rate limit reached). Please wait a few seconds and try again.",
+            429,
+            {"code": "AI_RATE_LIMIT"},
+        )
+    if resp.status_code != 200:
+        raise APIError(
+            "We apologize—our AI assistant was unable to complete this analysis right now. Please try again shortly.",
+            502,
+            {"code": "AI_UPSTREAM_ERROR", "upstream_status": resp.status_code},
+        )
+
+    try:
         content = resp.json()["choices"][0]["message"]["content"]
         parsed = json.loads(content)
-        suggestions = list(lt_suggestions)
-        for item in parsed.get("suggestions", [])[:10]:
-            suggestions.append(
-                {
-                    "id": str(item.get("id") or uuid.uuid4())[:8],
-                    "category": item.get("category", feedback_type),
-                    "original_text": item.get("original_text", ""),
-                    "suggested_text": item.get("suggested_text", ""),
-                    "explanation": item.get("explanation", ""),
-                    "status": "pending",
-                }
-            )
-        return {
-            "grammar_score": float(parsed.get("grammar_score", 85.0)),
-            "style_score": float(parsed.get("style_score", 85.0)),
-            "clarity_score": float(parsed.get("clarity_score", 85.0)),
-            "overall_score": float(parsed.get("overall_score", 85.0)),
-            "summary": str(parsed.get("summary", "AI analysis complete.")),
-            "suggestions": suggestions,
-            "analysis_payload": {
-                "strategy": strategy,
-                "feedback_type": feedback_type,
-                "feedback_tone": feedback_tone,
-                "tone_detected": parsed.get("tone_detected", "neutral"),
-                "structure_notes": parsed.get("structure_notes", ""),
-                "plot_analysis": parsed.get("plot_analysis"),
-                "source": "llm+languagetool",
-            },
-        }
-    except Exception as exc:
-        current_app.logger.warning("LLM analysis fallback triggered: %s", exc)
-        return None
+    except Exception:
+        raise APIError(
+            "We apologize—the AI response could not be formatted cleanly. Please retry the analysis.",
+            502,
+            {"code": "AI_PARSE_ERROR"},
+        )
+
+    suggestions = list(lt_suggestions)
+    for item in parsed.get("suggestions", [])[:10]:
+        suggestions.append(
+            {
+                "id": str(item.get("id") or uuid.uuid4())[:8],
+                "category": item.get("category", feedback_type),
+                "original_text": item.get("original_text", ""),
+                "suggested_text": item.get("suggested_text", ""),
+                "explanation": item.get("explanation", ""),
+                "status": "pending",
+            }
+        )
+    return {
+        "grammar_score": float(parsed.get("grammar_score", 85.0)),
+        "style_score": float(parsed.get("style_score", 85.0)),
+        "clarity_score": float(parsed.get("clarity_score", 85.0)),
+        "overall_score": float(parsed.get("overall_score", 85.0)),
+        "summary": str(parsed.get("summary", "AI analysis complete.")),
+        "suggestions": suggestions,
+        "analysis_payload": {
+            "strategy": strategy,
+            "feedback_type": feedback_type,
+            "feedback_tone": feedback_tone,
+            "tone_detected": parsed.get("tone_detected", "neutral"),
+            "structure_notes": parsed.get("structure_notes", ""),
+            "plot_analysis": parsed.get("plot_analysis"),
+            "vocabulary_richness": round(
+                (len(set(writing.plain_text.lower().split())) / max(len(writing.plain_text.split()), 1)),
+                2,
+            ),
+            "source": "llm+languagetool",
+        },
+    }
 
 
 def serialize_feedback(fb: AIFeedback) -> dict:
