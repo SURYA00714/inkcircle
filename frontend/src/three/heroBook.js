@@ -163,10 +163,20 @@ export function mountHeroBook(container) {
   window.addEventListener("resize", onResize);
 
   let frameId = 0;
+  let isVisible = true;
   const clock = new THREE.Clock();
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      isVisible = entries[0]?.isIntersecting ?? true;
+    },
+    { threshold: 0.05 }
+  );
+  observer.observe(container);
 
   const animate = () => {
     frameId = requestAnimationFrame(animate);
+    if (!isVisible) return;
     const t = clock.getElapsedTime();
 
     if (!reducedMotion) {
@@ -184,6 +194,7 @@ export function mountHeroBook(container) {
   animate();
 
   return () => {
+    observer.disconnect();
     cancelAnimationFrame(frameId);
     container.removeEventListener("mousemove", onMouseMove);
     window.removeEventListener("scroll", onScroll);

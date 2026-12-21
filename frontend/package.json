@@ -9,11 +9,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tabler/core": "^1.8.5",
     "@tiptap/core": "^2.11.5",
     "@tiptap/extension-character-count": "^2.11.5",
+    "@tiptap/extension-link": "^2.27.3",
     "@tiptap/extension-placeholder": "^2.11.5",
+    "@tiptap/extension-text-align": "^2.27.3",
+    "@tiptap/extension-underline": "^2.27.3",
     "@tiptap/starter-kit": "^2.11.5",
     "chart.js": "^4.4.8",
+    "dompurify": "^3.5.2",
     "gsap": "^3.12.7",
     "three": "^0.174.0"
   },

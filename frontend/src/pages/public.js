@@ -1,11 +1,48 @@
 import { apiClient } from "../api/client.js";
+import { renderStoryCard } from "../components/storyCard.js";
 import { getUser, setUser } from "../store/auth.js";
-import { escapeHtml, showToast } from "../utils/html.js";
+import { escapeHtml, sanitizeHtml, showToast } from "../utils/html.js";
 
-export async function renderLanding(container, navigate) {
+const GENRE_DISCOVERY = [
+  "Literary Fiction",
+  "Poetry",
+  "Fantasy",
+  "Sci-Fi",
+  "Mystery",
+  "Personal Essay",
+  "Drama",
+  "Memoir",
+];
+
+function bindHorizontalDrag(el) {
+  if (!el) return;
+  let isDown = false;
+  let startX = 0;
+  let scrollLeft = 0;
+
+  el.addEventListener("mousedown", (e) => {
+    isDown = true;
+    startX = e.pageX - el.offsetLeft;
+    scrollLeft = el.scrollLeft;
+  });
+  el.addEventListener("mouseleave", () => {
+    isDown = false;
+  });
+  el.addEventListener("mouseup", () => {
+    isDown = false;
+  });
+  el.addEventListener("mousemove", (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - el.offsetLeft;
+    el.scrollLeft = scrollLeft - (x - startX) * 1.4;
+  });
+}
+
+export async function renderLanding(container) {
   container.innerHTML = `
-    <section class="hero-section">
-      <div class="container hero-grid">
+    <section class="hero-editorial">
+      <div class="ink-container hero-grid">
         <div>
           <div class="eyebrow">Literary Studio &amp; Peer Circle</div>
           <h1 class="hero-title">Write with clarity.<br/>Revise with intention.</h1>
@@ -13,47 +50,128 @@ export async function renderLanding(container, navigate) {
             InkCircle pairs a distraction-free manuscript studio with genre-aware AI critique
             for stories, poems, and essays—plus a thoughtful community of fellow writers.
           </p>
-          <div style="display:flex;gap:0.85rem;flex-wrap:wrap;">
+          <div class="d-flex gap-3 flex-wrap">
             <a href="/register" data-route="/register" class="btn btn-primary">Start Writing Free</a>
-            <a href="/explore" data-route="/explore" class="btn btn-outline">Explore Works</a>
+            <a href="/explore" data-route="/explore" class="btn btn-outline-secondary">Explore Anthology</a>
           </div>
         </div>
         <div class="hero-canvas-wrap" id="hero-book-canvas" aria-label="Interactive 3D open book"></div>
       </div>
     </section>
 
-    <section class="section-pad">
-      <div class="container">
-        <div class="eyebrow">The Craft Loop</div>
-        <h2 style="font-size:2.2rem;margin-bottom:1.75rem;">From first draft to published voice</h2>
-        <div class="grid-3">
-          <article class="surface-card">
-            <h3>1. Compose &amp; Version</h3>
-            <p style="color:var(--ink-muted);margin-bottom:0;">
-              Draft stories, poems, essays, and articles in a rich-text editor with autosave,
-              DOCX/TXT import, and restorable version snapshots.
+    <section class="editorial-section">
+      <div class="ink-container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-5">
+            <div class="eyebrow">Brand Introduction</div>
+            <h2 style="font-size:2.4rem;">One calm room for every draft.</h2>
+          </div>
+          <div class="col-lg-7">
+            <p class="text-muted mb-0" style="font-size:1.08rem;">
+              Writers often juggle word processors that only catch typos, scattered feedback across social feeds,
+              and no record of how their prose improves. InkCircle unites drafting, versioning, AI editorial analysis,
+              and peer critique in one literary workspace.
             </p>
-          </article>
-          <article class="surface-card">
-            <h3>2. Genre-Aware AI Critique</h3>
-            <p style="color:var(--ink-muted);margin-bottom:0;">
-              Receive structured feedback on grammar, clarity, tone, structure, and plot—never
-              overwriting your voice without your explicit approval.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-section" style="background:var(--bg-ivory-alt);">
+      <div class="ink-container">
+        <div class="eyebrow">Writing Workflow</div>
+        <h2 style="font-size:2.3rem;margin-bottom:2rem;">From first line to published voice</h2>
+        <div class="row g-4">
+          <div class="col-md-4"><div class="paper-card h-100"><h3>01. Compose &amp; Import</h3><p class="text-muted mb-0">Draft in Tiptap with autosave or import existing .txt and .docx manuscripts with full version history.</p></div></div>
+          <div class="col-md-4"><div class="paper-card h-100"><h3>02. Analyze &amp; Refine</h3><p class="text-muted mb-0">Run genre-specific AI critique for poetry, fiction, or essays. Accept or reject sentence suggestions without losing your voice.</p></div></div>
+          <div class="col-md-4"><div class="paper-card h-100"><h3>03. Publish &amp; Track</h3><p class="text-muted mb-0">Share with the writing circle, gather peer ratings and replies, and watch your craft metrics rise over time.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-section">
+      <div class="ink-container">
+        <div class="row g-4 align-items-stretch">
+          <div class="col-lg-6">
+            <div class="paper-card h-100">
+              <div class="eyebrow">Writing Editor Showcase</div>
+              <h3 style="font-size:1.9rem;">Three-Region Distraction-Free Studio</h3>
+              <p class="text-muted">
+                Keep drafts and folders on the left, your Tiptap manuscript canvas in the center with live word counts,
+                and collapsible AI editorial notes on the right.
+              </p>
+              <a href="/editor" data-route="/editor" class="btn btn-outline-secondary btn-sm">Open Editor</a>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="paper-card h-100">
+              <div class="eyebrow">AI Feedback Showcase</div>
+              <h3 style="font-size:1.9rem;">Original vs. Suggested Diffs</h3>
+              <p class="text-muted">
+                Choose your feedback focus (grammar, style, clarity, plot, tone) and editorial tone. Every suggestion
+                presents side-by-side reasoning you control.
+              </p>
+              <a href="/features" data-route="/features" class="btn btn-outline-secondary btn-sm">Explore Capabilities</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-section" style="background:var(--bg-ivory-alt);">
+      <div class="ink-container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+          <div>
+            <div class="eyebrow">Community Showcase</div>
+            <h2 style="font-size:2.3rem;margin-bottom:0;">Recent Voices in the Circle</h2>
+          </div>
+          <a href="/explore" data-route="/explore" class="btn btn-outline-secondary btn-sm">Browse All Works &rarr;</a>
+        </div>
+        <div class="drag-strip" id="landing-community-strip">
+          <div class="paper-card drag-card text-muted">Loading recent published works...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-section">
+      <div class="ink-container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <div class="eyebrow">Writing Progress Showcase</div>
+            <h2 style="font-size:2.3rem;">Measure your growth across every draft.</h2>
+            <p class="text-muted mb-0">
+              Track total words, published works, grammar &amp; style score trends across versions, and set custom
+              daily, weekly, or monthly writing goals.
             </p>
-          </article>
-          <article class="surface-card">
-            <h3>3. Peer Circle &amp; Growth</h3>
-            <p style="color:var(--ink-muted);margin-bottom:0;">
-              Publish to the community, gather constructive critiques and ratings, and track
-              your writing score trends over time.
-            </p>
-          </article>
+          </div>
+          <div class="col-lg-5 text-lg-end">
+            <a href="/register" data-route="/register" class="btn btn-primary btn-lg">Begin Your First Draft</a>
+          </div>
         </div>
       </div>
     </section>
   `;
 
-  // Lazy-load Three.js scene
+  // Populate live community strip
+  const strip = document.getElementById("landing-community-strip");
+  bindHorizontalDrag(strip);
+  apiClient
+    .get("/community/writings?per_page=6")
+    .then((data) => {
+      if (!strip) return;
+      if (!data.items?.length) {
+        strip.innerHTML = `<div class="paper-card drag-card text-muted">No published works yet. Be the first writer to publish!</div>`;
+        return;
+      }
+      strip.innerHTML = data.items
+        .map((w) => `<div class="drag-card">${renderStoryCard(w)}</div>`)
+        .join("");
+    })
+    .catch(() => {
+      if (strip) strip.innerHTML = `<div class="paper-card drag-card text-muted">Connect the Flask API to load live community stories.</div>`;
+    });
+
+  // Lazy-load Three.js Hero Book
   const canvasWrap = document.getElementById("hero-book-canvas");
   if (canvasWrap) {
     const { mountHeroBook } = await import("../three/heroBook.js");
@@ -64,19 +182,21 @@ export async function renderLanding(container, navigate) {
 
 export function renderAbout(container) {
   container.innerHTML = `
-    <section class="section-pad">
-      <div class="container" style="max-width:820px;">
+    <section class="editorial-section">
+      <div class="ink-container" style="max-width:820px;">
         <div class="eyebrow">About InkCircle</div>
-        <h1 style="font-size:2.8rem;margin-bottom:1rem;">Built for writers who value craft over noise.</h1>
-        <p style="color:var(--ink-muted);font-size:1.05rem;">
-          New and experienced writers often struggle with scattered tools: a word processor that only
-          checks spelling, slow feedback loops, and no clear record of how their craft evolves across drafts.
+        <h1 style="font-size:3rem;margin-bottom:1.25rem;">Built for writers who value craft over noise.</h1>
+        <p class="text-muted" style="font-size:1.1rem;">
+          InkCircle was conceived to solve three everyday challenges for emerging and practiced writers:
+          word processors that miss narrative craft, slow or inconsistent feedback loops, and the lack of
+          longitudinal progress tracking across revisions.
         </p>
-        <div class="surface-card" style="margin-top:1.75rem;">
-          <h3>Our Philosophy</h3>
-          <p style="color:var(--ink-muted);margin-bottom:0;">
-            AI should act as a thoughtful editorial mirror—highlighting grammar, rhythm, and structural
-            opportunities while always preserving the author's authentic voice.
+        <div class="paper-card mt-4">
+          <h3>Our Editorial Principle</h3>
+          <p class="text-muted mb-0">
+            AI should illuminate options—never erase the author's voice. Every suggestion in InkCircle
+            is presented transparently against the exact draft version analyzed, leaving final creative
+            authority in the writer's hands.
           </p>
         </div>
       </div>
@@ -86,52 +206,65 @@ export function renderAbout(container) {
 
 export function renderFeatures(container) {
   container.innerHTML = `
-    <section class="section-pad">
-      <div class="container">
-        <div class="eyebrow">Platform Capabilities</div>
-        <h1 style="font-size:2.8rem;margin-bottom:2rem;">Everything in one literary workspace</h1>
-        <div class="grid-3">
-          <div class="surface-card"><h3>Rich-Text &amp; DOCX Import</h3><p style="color:var(--ink-muted);">Tiptap editor with word/character counters, autosave, and instant .txt/.docx import.</p></div>
-          <div class="surface-card"><h3>Version History</h3><p style="color:var(--ink-muted);">Every saved revision is preserved with change notes and one-click restore.</p></div>
-          <div class="surface-card"><h3>Separate Genre Strategies</h3><p style="color:var(--ink-muted);">Distinct editorial prompts for poetry, fiction, and essays/articles.</p></div>
-          <div class="surface-card"><h3>Accept / Reject Diffs</h3><p style="color:var(--ink-muted);">Review original versus suggested sentences side by side before deciding.</p></div>
-          <div class="surface-card"><h3>Community Critique</h3><p style="color:var(--ink-muted);">Genre filters, search, star ratings, likes, bookmarks, and nested replies.</p></div>
-          <div class="surface-card"><h3>Progress Analytics</h3><p style="color:var(--ink-muted);">Track grammar, style, clarity trends, word activity, and custom writing goals.</p></div>
+    <section class="editorial-section">
+      <div class="ink-container">
+        <div class="eyebrow">Capabilities</div>
+        <h1 style="font-size:2.9rem;margin-bottom:2rem;">Crafted for every stage of writing</h1>
+        <div class="row g-4">
+          <div class="col-md-4"><div class="paper-card h-100"><h3>Tiptap Manuscript Editor</h3><p class="text-muted mb-0">Rich formatting, headings, blockquotes, alignment, links, find &amp; replace, undo/redo, and autosave.</p></div></div>
+          <div class="col-md-4"><div class="paper-card h-100"><h3>DOCX &amp; TXT Import</h3><p class="text-muted mb-0">Upload existing documents directly into editable, versioned drafts.</p></div></div>
+          <div class="col-md-4"><div class="paper-card h-100"><h3>Genre-Specific AI</h3><p class="text-muted mb-0">Tailored critique strategies for poetry, fiction, and essays/articles.</p></div></div>
+          <div class="col-md-4"><div class="paper-card h-100"><h3>Version Snapshots</h3><p class="text-muted mb-0">Save revision milestones with change notes and restore any prior version.</p></div></div>
+          <div class="col-md-4"><div class="paper-card h-100"><h3>Peer Writing Circle</h3><p class="text-muted mb-0">Publish stories, collect constructive critiques, nested replies, ratings, likes, and bookmarks.</p></div></div>
+          <div class="col-md-4"><div class="paper-card h-100"><h3>Progress Analytics</h3><p class="text-muted mb-0">Visualize grammar, style, and clarity trends alongside custom word-count goals.</p></div></div>
         </div>
       </div>
     </section>
   `;
 }
 
-export async function renderExplore(container, navigate) {
+export async function renderExplore(container) {
   container.innerHTML = `
-    <section class="section-pad">
-      <div class="container">
-        <div class="eyebrow">Community Anthology</div>
-        <h1 style="font-size:2.6rem;margin-bottom:1.25rem;">Explore Published Works</h1>
-        <form id="explore-filter-form" class="surface-card" style="margin-bottom:1.75rem;display:flex;gap:0.85rem;flex-wrap:wrap;align-items:end;">
-          <div style="flex:2;min-width:200px;">
-            <label class="form-label" for="search-q">Search</label>
-            <input class="form-control" id="search-q" placeholder="Title, keyword, or theme..." />
+    <section class="editorial-section">
+      <div class="ink-container">
+        <div class="eyebrow">Community &amp; Genre Discovery</div>
+        <h1 style="font-size:2.7rem;margin-bottom:1.25rem;">Explore Published Works</h1>
+
+        <div class="d-flex flex-wrap gap-2 mb-4" id="genre-pills">
+          <button class="btn btn-primary btn-sm genre-pill" data-genre="">All Genres</button>
+          ${GENRE_DISCOVERY.map(
+            (g) => `<button class="btn btn-outline-secondary btn-sm genre-pill" data-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`
+          ).join("")}
+        </div>
+
+        <form id="explore-filter-form" class="card mb-4">
+          <div class="card-body row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label" for="search-q">Search</label>
+              <input class="form-control" id="search-q" placeholder="Title, keyword, or theme..." />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="filter-type">Form</label>
+              <select class="form-select" id="filter-type">
+                <option value="">All Forms</option>
+                <option value="story">Story</option>
+                <option value="poem">Poem</option>
+                <option value="essay">Essay</option>
+                <option value="article">Article</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label" for="filter-genre">Genre</label>
+              <input class="form-control" id="filter-genre" placeholder="Genre..." />
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-primary w-100" type="submit">Filter</button>
+            </div>
           </div>
-          <div style="flex:1;min-width:150px;">
-            <label class="form-label" for="filter-type">Form</label>
-            <select class="form-control" id="filter-type">
-              <option value="">All Forms</option>
-              <option value="story">Story</option>
-              <option value="poem">Poem</option>
-              <option value="essay">Essay</option>
-              <option value="article">Article</option>
-            </select>
-          </div>
-          <div style="flex:1;min-width:150px;">
-            <label class="form-label" for="filter-genre">Genre</label>
-            <input class="form-control" id="filter-genre" placeholder="e.g. Fantasy, Drama" />
-          </div>
-          <button class="btn btn-primary" type="submit">Filter</button>
         </form>
-        <div id="explore-results" class="grid-3">
-          <div class="empty-state">Loading published works...</div>
+
+        <div id="explore-results" class="row g-4">
+          <div class="col-12 text-center text-muted py-5">Loading published works...</div>
         </div>
       </div>
     </section>
@@ -150,39 +283,29 @@ export async function renderExplore(container, navigate) {
     try {
       const data = await apiClient.get(`/community/writings?${params.toString()}`);
       if (!data.items.length) {
-        resultsEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No published works match your filters yet.</div>`;
+        resultsEl.innerHTML = `<div class="col-12"><div class="paper-card text-center text-muted">No published works match your filters yet.</div></div>`;
         return;
       }
       resultsEl.innerHTML = data.items
-        .map(
-          (w) => `
-        <article class="surface-card" style="display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
-              <span class="badge">${escapeHtml(w.writing_type)}</span>
-              <span style="font-size:0.82rem;color:var(--ink-muted);">${escapeHtml(w.genre)}</span>
-            </div>
-            <h3 style="font-size:1.45rem;margin-bottom:0.4rem;">
-              <a href="/story/${w.id}" data-route="/story/${w.id}">${escapeHtml(w.title)}</a>
-            </h3>
-            <p style="font-size:0.85rem;color:var(--ink-subtle);margin-bottom:0.75rem;">
-              By <a href="/author/${w.user_id}" data-route="/author/${w.user_id}" style="text-decoration:underline;">${escapeHtml(w.author_name || "Writer")}</a>
-              &middot; ${w.word_count} words
-            </p>
-            <p style="color:var(--ink-muted);font-size:0.92rem;">${escapeHtml(w.excerpt || "")}</p>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:0.85rem;border-top:1px solid var(--border-hairline);font-size:0.85rem;color:var(--ink-muted);">
-            <span>&#9733; ${w.avg_rating || "—"} (${w.rating_count}) &middot; &#9829; ${w.likes_count}</span>
-            <a href="/story/${w.id}" data-route="/story/${w.id}" class="btn btn-outline btn-sm">Read</a>
-          </div>
-        </article>
-      `
-        )
+        .map((w) => `<div class="col-md-4">${renderStoryCard(w)}</div>`)
         .join("");
     } catch (err) {
-      resultsEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${escapeHtml(err.message)}</div>`;
+      resultsEl.innerHTML = `<div class="col-12"><div class="paper-card text-center text-danger">${escapeHtml(err.message)}</div></div>`;
     }
   }
+
+  document.querySelectorAll(".genre-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".genre-pill").forEach((p) => {
+        p.classList.remove("btn-primary");
+        p.classList.add("btn-outline-secondary");
+      });
+      pill.classList.remove("btn-outline-secondary");
+      pill.classList.add("btn-primary");
+      document.getElementById("filter-genre").value = pill.dataset.genre;
+      loadFeed();
+    });
+  });
 
   document.getElementById("explore-filter-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -193,24 +316,24 @@ export async function renderExplore(container, navigate) {
 }
 
 export async function renderStoryDetail(container, writingId, navigate) {
-  container.innerHTML = `<div class="container section-pad"><div class="empty-state">Loading story...</div></div>`;
+  container.innerHTML = `<div class="ink-container py-5 text-center text-muted">Loading story...</div>`;
   try {
     const { writing } = await apiClient.get(`/community/writings/${writingId}`);
     const user = getUser();
 
     const renderComments = (comments) => {
-      if (!comments.length) return `<p style="color:var(--ink-muted);">No comments yet. Be the first to share thoughtful feedback.</p>`;
+      if (!comments.length) return `<p class="text-muted">No comments yet. Share thoughtful feedback below.</p>`;
       return comments
         .map(
           (c) => `
-        <div style="border-left:2px solid var(--border-hairline);padding-left:1rem;margin-bottom:1rem;">
-          <div style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:0.25rem;">
+        <div class="border-start ps-3 mb-3" style="border-color:var(--border-hairline)!important;">
+          <div class="small text-muted mb-1">
             <strong>${escapeHtml(c.author_name)}</strong>
-            ${c.is_constructive_feedback ? `<span class="badge" style="margin-left:0.4rem;">Peer Critique</span>` : ""}
+            ${c.is_constructive_feedback ? `<span class="badge bg-purple-lt ms-2">Peer Critique</span>` : ""}
           </div>
-          <p style="margin:0 0 0.4rem;">${escapeHtml(c.body)}</p>
-          ${user ? `<button class="btn btn-outline btn-sm reply-btn" data-cid="${c.id}" type="button">Reply</button>` : ""}
-          ${c.replies?.length ? `<div style="margin-top:0.75rem;">${renderComments(c.replies)}</div>` : ""}
+          <p class="mb-1">${escapeHtml(c.body)}</p>
+          ${user ? `<button class="btn btn-outline-secondary btn-sm reply-btn" data-cid="${c.id}" type="button">Reply</button>` : ""}
+          ${c.replies?.length ? `<div class="mt-3">${renderComments(c.replies)}</div>` : ""}
         </div>
       `
         )
@@ -218,65 +341,64 @@ export async function renderStoryDetail(container, writingId, navigate) {
     };
 
     container.innerHTML = `
-      <article class="container section-pad" style="max-width:840px;">
-        <div style="margin-bottom:1rem;">
-          <span class="badge">${escapeHtml(writing.writing_type)}</span>
-          <span style="margin-left:0.5rem;color:var(--ink-muted);font-size:0.9rem;">${escapeHtml(writing.genre)}</span>
+      <article class="ink-container py-5" style="max-width:860px;">
+        <div class="mb-2">
+          <span class="badge bg-purple-lt">${escapeHtml(writing.writing_type)}</span>
+          <span class="text-muted small ms-2">${escapeHtml(writing.genre)}</span>
         </div>
-        <h1 style="font-size:clamp(2.2rem,4vw,3.2rem);margin-bottom:0.6rem;">${escapeHtml(writing.title)}</h1>
-        <p style="color:var(--ink-muted);margin-bottom:1.5rem;">
+        <h1 style="font-size:clamp(2.2rem,4vw,3.3rem);margin-bottom:0.6rem;">${escapeHtml(writing.title)}</h1>
+        <p class="text-muted mb-4">
           By <a href="/author/${writing.user_id}" data-route="/author/${writing.user_id}" style="text-decoration:underline;">${escapeHtml(writing.author_name)}</a>
           &middot; ${writing.word_count} words &middot; &#9733; ${writing.avg_rating} (${writing.rating_count} ratings)
         </p>
 
-        <div class="surface-card font-serif" style="font-size:1.25rem;line-height:1.8;margin-bottom:1.75rem;">
-          ${writing.content}
+        <div class="paper-card font-serif mb-4" style="font-size:1.25rem;line-height:1.85;">
+          ${sanitizeHtml(writing.content)}
         </div>
 
-        <div class="surface-card" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;margin-bottom:2rem;">
-          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-            <button id="like-btn" class="btn ${writing.viewer_liked ? "btn-primary" : "btn-outline"} btn-sm" type="button">
+        <div class="paper-card d-flex flex-wrap gap-3 align-items-center justify-content-between mb-4">
+          <div class="d-flex gap-2 flex-wrap">
+            <button id="like-btn" class="btn ${writing.viewer_liked ? "btn-primary" : "btn-outline-secondary"} btn-sm" type="button">
               &#9829; Like (${writing.likes_count})
             </button>
-            <button id="bookmark-btn" class="btn ${writing.viewer_bookmarked ? "btn-primary" : "btn-outline"} btn-sm" type="button">
+            <button id="bookmark-btn" class="btn ${writing.viewer_bookmarked ? "btn-primary" : "btn-outline-secondary"} btn-sm" type="button">
               ${writing.viewer_bookmarked ? "Bookmarked" : "Bookmark"}
             </button>
-            <button id="report-btn" class="btn btn-outline btn-sm" type="button">Report</button>
+            <button id="report-btn" class="btn btn-outline-danger btn-sm" type="button">Report</button>
           </div>
-          <div style="display:flex;align-items:center;gap:0.4rem;">
-            <span style="font-size:0.85rem;color:var(--ink-muted);">Rate:</span>
+          <div class="d-flex align-items-center gap-1">
+            <span class="small text-muted me-1">Rate:</span>
             ${[1, 2, 3, 4, 5]
               .map(
                 (s) =>
-                  `<button class="btn btn-outline btn-sm rate-btn" data-score="${s}" type="button" style="${
-                    writing.viewer_rating === s ? "border-color:var(--accent-purple);color:var(--accent-purple);" : ""
-                  }">${s}&#9733;</button>`
+                  `<button class="btn ${writing.viewer_rating === s ? "btn-primary" : "btn-outline-secondary"} btn-sm rate-btn" data-score="${s}" type="button">${s}&#9733;</button>`
               )
               .join("")}
           </div>
         </div>
 
-        <section class="surface-card">
-          <h3 style="margin-bottom:1rem;">Community Feedback &amp; Discussion</h3>
+        <section class="paper-card">
+          <h3 class="mb-3">Community Feedback &amp; Discussion</h3>
           ${
             user
               ? `
-            <form id="comment-form" style="margin-bottom:1.5rem;">
+            <form id="comment-form" class="mb-4">
               <input type="hidden" id="comment-parent-id" value="" />
-              <div class="form-group">
+              <div class="mb-2">
                 <textarea id="comment-body" class="form-control" rows="3" placeholder="Share constructive feedback or thoughts..." required></textarea>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-                <label style="font-size:0.88rem;display:flex;align-items:center;gap:0.4rem;">
-                  <input type="checkbox" id="constructive-check" /> Mark as constructive peer critique
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <label class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="constructive-check" />
+                  <span class="form-check-label small">Mark as constructive peer critique</span>
                 </label>
                 <button class="btn btn-primary btn-sm" type="submit">Post Comment</button>
               </div>
             </form>
           `
-              : `<p style="color:var(--ink-muted);margin-bottom:1.25rem;"><a href="/login" data-route="/login" style="text-decoration:underline;">Sign in</a> to like, rate, or leave peer feedback.</p>`
+              : `<p class="text-muted mb-3"><a href="/login" data-route="/login" style="text-decoration:underline;">Sign in</a> to like, rate, or leave peer feedback.</p>`
           }
-          <div id="comments-list">${renderComments(writing.comments || [])}</div>
+          <div>${renderComments(writing.comments || [])}</div>
         </section>
       </article>
     `;
@@ -351,71 +473,63 @@ export async function renderStoryDetail(container, writingId, navigate) {
       });
     }
   } catch (err) {
-    container.innerHTML = `<div class="container section-pad"><div class="empty-state">${escapeHtml(err.message)}</div></div>`;
+    container.innerHTML = `<div class="ink-container py-5"><div class="paper-card text-danger">${escapeHtml(err.message)}</div></div>`;
   }
 }
 
 export async function renderAuthorProfile(container, userId) {
-  container.innerHTML = `<div class="container section-pad"><div class="empty-state">Loading author profile...</div></div>`;
+  container.innerHTML = `<div class="ink-container py-5 text-center text-muted">Loading author profile...</div>`;
   try {
     const [{ user }, { items }] = await Promise.all([
       apiClient.get(`/users/${userId}`),
       apiClient.get(`/community/writings?author_id=${userId}`),
     ]);
     container.innerHTML = `
-      <section class="container section-pad">
-        <div class="surface-card" style="margin-bottom:2rem;">
+      <section class="ink-container py-5">
+        <div class="paper-card mb-4">
           <div class="eyebrow">Author Profile</div>
-          <h1 style="font-size:2.4rem;margin-bottom:0.4rem;">${escapeHtml(user.name)}</h1>
-          <p style="color:var(--ink-muted);max-width:64ch;">${escapeHtml(user.bio || "No bio added yet.")}</p>
-          <p style="font-size:0.88rem;color:var(--ink-subtle);margin-bottom:0;">Published works: ${user.published_count}</p>
+          <h1 style="font-size:2.4rem;">${escapeHtml(user.name)}</h1>
+          <p class="text-muted">${escapeHtml(user.bio || "No bio added yet.")}</p>
+          <div class="small text-muted">Published works: ${user.published_count}</div>
         </div>
-        <h2 style="margin-bottom:1.25rem;">Published Works</h2>
-        <div class="grid-3">
+        <h2 class="mb-3">Published Works</h2>
+        <div class="row g-4">
           ${
             items.length
-              ? items
-                  .map(
-                    (w) => `
-              <article class="surface-card">
-                <span class="badge">${escapeHtml(w.writing_type)}</span>
-                <h3 style="margin-top:0.6rem;"><a href="/story/${w.id}" data-route="/story/${w.id}">${escapeHtml(w.title)}</a></h3>
-                <p style="color:var(--ink-muted);font-size:0.9rem;">${escapeHtml(w.excerpt || "")}</p>
-              </article>
-            `
-                  )
-                  .join("")
-              : `<div class="empty-state" style="grid-column:1/-1;">No published works yet.</div>`
+              ? items.map((w) => `<div class="col-md-4">${renderStoryCard(w)}</div>`).join("")
+              : `<div class="col-12"><div class="paper-card text-muted">No published works yet.</div></div>`
           }
         </div>
       </section>
     `;
   } catch (err) {
-    container.innerHTML = `<div class="container section-pad"><div class="empty-state">${escapeHtml(err.message)}</div></div>`;
+    container.innerHTML = `<div class="ink-container py-5"><div class="paper-card text-danger">${escapeHtml(err.message)}</div></div>`;
   }
 }
 
 export function renderLogin(container, navigate) {
   container.innerHTML = `
-    <section class="section-pad">
-      <div class="container" style="max-width:460px;">
-        <div class="surface-card">
-          <div class="eyebrow">Welcome Back</div>
-          <h1 style="font-size:2.1rem;margin-bottom:1.25rem;">Sign in to InkCircle</h1>
-          <form id="login-form">
-            <div class="form-group">
-              <label class="form-label" for="login-email">Email</label>
-              <input class="form-control" id="login-email" type="email" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="login-password">Password</label>
-              <input class="form-control" id="login-password" type="password" required />
-            </div>
-            <button class="btn btn-primary" style="width:100%;" type="submit">Sign In</button>
-          </form>
-          <p style="margin-top:1rem;font-size:0.9rem;color:var(--ink-muted);">
-            New to InkCircle? <a href="/register" data-route="/register" style="text-decoration:underline;">Create an account</a>
-          </p>
+    <section class="py-5">
+      <div class="ink-container" style="max-width:460px;">
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="eyebrow">Welcome Back</div>
+            <h1 class="font-serif mb-3" style="font-size:2.1rem;">Sign in to InkCircle</h1>
+            <form id="login-form">
+              <div class="mb-3">
+                <label class="form-label" for="login-email">Email</label>
+                <input class="form-control" id="login-email" type="email" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="login-password">Password</label>
+                <input class="form-control" id="login-password" type="password" required />
+              </div>
+              <button class="btn btn-primary w-100" type="submit">Sign In</button>
+            </form>
+            <p class="mt-3 mb-0 small text-muted">
+              New to InkCircle? <a href="/register" data-route="/register" style="text-decoration:underline;">Create an account</a>
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -439,33 +553,35 @@ export function renderLogin(container, navigate) {
 
 export function renderRegister(container, navigate) {
   container.innerHTML = `
-    <section class="section-pad">
-      <div class="container" style="max-width:480px;">
-        <div class="surface-card">
-          <div class="eyebrow">Join the Circle</div>
-          <h1 style="font-size:2.1rem;margin-bottom:1.25rem;">Create your writer account</h1>
-          <form id="register-form">
-            <div class="form-group">
-              <label class="form-label" for="reg-name">Full Name</label>
-              <input class="form-control" id="reg-name" required minlength="2" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="reg-email">Email</label>
-              <input class="form-control" id="reg-email" type="email" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="reg-password">Password (min 8 chars)</label>
-              <input class="form-control" id="reg-password" type="password" required minlength="8" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="reg-genres">Preferred Genres (comma-separated)</label>
-              <input class="form-control" id="reg-genres" placeholder="Literary Fiction, Poetry, Essays" />
-            </div>
-            <button class="btn btn-primary" style="width:100%;" type="submit">Create Account</button>
-          </form>
-          <p style="margin-top:1rem;font-size:0.9rem;color:var(--ink-muted);">
-            Already have an account? <a href="/login" data-route="/login" style="text-decoration:underline;">Sign in</a>
-          </p>
+    <section class="py-5">
+      <div class="ink-container" style="max-width:480px;">
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="eyebrow">Join the Circle</div>
+            <h1 class="font-serif mb-3" style="font-size:2.1rem;">Create your writer account</h1>
+            <form id="register-form">
+              <div class="mb-3">
+                <label class="form-label" for="reg-name">Full Name</label>
+                <input class="form-control" id="reg-name" required minlength="2" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="reg-email">Email</label>
+                <input class="form-control" id="reg-email" type="email" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="reg-password">Password (min 8 chars)</label>
+                <input class="form-control" id="reg-password" type="password" required minlength="8" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="reg-genres">Preferred Genres (comma-separated)</label>
+                <input class="form-control" id="reg-genres" placeholder="Literary Fiction, Poetry, Essays" />
+              </div>
+              <button class="btn btn-primary w-100" type="submit">Create Account</button>
+            </form>
+            <p class="mt-3 mb-0 small text-muted">
+              Already have an account? <a href="/login" data-route="/login" style="text-decoration:underline;">Sign in</a>
+            </p>
+          </div>
         </div>
       </div>
     </section>

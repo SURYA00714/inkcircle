@@ -1,5 +1,13 @@
-import { bindNavbarEvents, renderNavbar } from "./components/navbar.js";
-import { renderAdmin } from "./pages/admin.js";
+import "@tabler/core/dist/css/tabler.min.css";
+import "./styles/tokens.css";
+import "./styles/main.css";
+
+import {
+  bindAppShellEvents,
+  bindPublicShellEvents,
+  renderAppShell,
+  renderPublicShell,
+} from "./components/layouts.js";
 import {
   renderAbout,
   renderAuthorProfile,
@@ -10,15 +18,17 @@ import {
   renderRegister,
   renderStoryDetail,
 } from "./pages/public.js";
-import {
-  renderAnalytics,
-  renderDashboard,
-  renderEditor,
-  renderProfileSettings,
-} from "./pages/workspace.js";
 import { loadSession } from "./store/auth.js";
 
 let currentCleanup = null;
+
+const APP_ROUTES = [
+  { prefix: "/dashboard", title: "Studio Dashboard" },
+  { prefix: "/editor", title: "Writing Editor" },
+  { prefix: "/analytics", title: "Progress Analytics" },
+  { prefix: "/profile", title: "Profile & Settings" },
+  { prefix: "/admin", title: "Administration & Moderation" },
+];
 
 async function renderRoute(path) {
   if (typeof currentCleanup === "function") {
@@ -30,28 +40,28 @@ async function renderRoute(path) {
   const root = document.getElementById("app");
   if (!root) return;
 
-  root.innerHTML = `
-    ${renderNavbar(path, navigate)}
-    <main id="page-content"></main>
-    <footer class="site-footer">
-      <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-        <span>InkCircle &mdash; AI-Powered Creative Writing &amp; Feedback Platform</span>
-        <span>Built with Flask, Neon PostgreSQL, Vite, Tiptap &amp; Three.js</span>
-      </div>
-    </footer>
-  `;
-  bindNavbarEvents(navigate);
+  const appRoute = APP_ROUTES.find(
+    (r) => path === r.prefix || path.startsWith(`${r.prefix}/`)
+  );
+
+  if (appRoute) {
+    root.innerHTML = renderAppShell(path, appRoute.title, "");
+    bindAppShellEvents(navigate);
+  } else {
+    root.innerHTML = renderPublicShell(path, "");
+    bindPublicShellEvents(navigate);
+  }
 
   const pageEl = document.getElementById("page-content");
 
   if (path === "/") {
-    currentCleanup = await renderLanding(pageEl, navigate);
+    currentCleanup = await renderLanding(pageEl);
   } else if (path === "/about") {
     renderAbout(pageEl);
   } else if (path === "/features") {
     renderFeatures(pageEl);
   } else if (path === "/explore" || path === "/community") {
-    await renderExplore(pageEl, navigate);
+    await renderExplore(pageEl);
   } else if (path.startsWith("/story/")) {
     const id = path.split("/")[2];
     await renderStoryDetail(pageEl, id, navigate);
@@ -63,18 +73,30 @@ async function renderRoute(path) {
   } else if (path === "/register") {
     renderRegister(pageEl, navigate);
   } else if (path === "/dashboard") {
+    const { renderDashboard } = await import("./pages/workspace.js");
     await renderDashboard(pageEl, navigate);
   } else if (path === "/editor" || path.startsWith("/editor/")) {
     const id = path.split("/")[2] || null;
-    currentCleanup = await renderEditor(pageEl, id, navigate);
+    const { renderEditorPage } = await import("./pages/editor.js");
+    currentCleanup = await renderEditorPage(pageEl, id, navigate);
   } else if (path === "/analytics") {
+    const { renderAnalytics } = await import("./pages/workspace.js");
     currentCleanup = await renderAnalytics(pageEl, navigate);
   } else if (path === "/profile") {
+    const { renderProfileSettings } = await import("./pages/workspace.js");
     renderProfileSettings(pageEl, navigate);
   } else if (path === "/admin") {
+    const { renderAdmin } = await import("./pages/admin.js");
     await renderAdmin(pageEl, navigate);
   } else {
-    pageEl.innerHTML = `<div class="container section-pad"><div class="empty-state"><h2>Page Not Found</h2><a href="/" data-route="/" class="btn btn-primary">Return Home</a></div></div>`;
+    pageEl.innerHTML = `
+      <div class="ink-container py-5 text-center">
+        <div class="paper-card">
+          <h2>Page Not Found</h2>
+          <a href="/" data-route="/" class="btn btn-primary mt-2">Return Home</a>
+        </div>
+      </div>
+    `;
   }
 }
 
