@@ -118,6 +118,12 @@ Open `http://localhost:5173`. Vite automatically proxies `/api/*` requests to `h
 
 ---
 
+## Quick Run Commands
+
+See [RUN_COMMANDS.md](RUN_COMMANDS.md) for universal copy-paste commands for **Linux, macOS, and Windows** (setup, local dev, seeding, testing, and production).
+
+---
+
 ## Production Deployment
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for complete instructions on connecting **Neon PostgreSQL** (pooled + direct URLs), **Render** (`render.yaml`), and **Vercel** (`frontend/vercel.json`).
