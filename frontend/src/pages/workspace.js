@@ -1,4 +1,27 @@
-import Chart from "chart.js/auto";
+import {
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from "chart.js";
+
+Chart.register(
+  LineController,
+  LineElement,
+  PointElement,
+  BarController,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  Tooltip,
+  Legend
+);
 import { apiClient } from "../api/client.js";
 import { getUser, setUser } from "../store/auth.js";
 import { escapeHtml, showConfirmModal, showToast } from "../utils/html.js";

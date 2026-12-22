@@ -389,18 +389,86 @@ a {
 @media (max-width: 920px) {
   .hero-grid {
     grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  .hero-editorial {
+    padding: 2.5rem 0 3.25rem;
   }
   .hero-canvas-wrap {
-    min-height: 380px;
+    min-height: 360px;
+    padding: 1rem 0.65rem;
   }
   .ib-stage {
-    height: 340px;
+    height: 310px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ink-container {
+    padding: 0 1rem;
+  }
+  .editorial-section {
+    padding: 3rem 0;
+  }
+  .hero-canvas-wrap {
+    min-height: 300px;
+  }
+  .ib-stage {
+    height: 255px;
+  }
+  .ib-face-inner {
+    padding: 0.9rem 0.75rem;
+  }
+  .ib-cover-frame {
+    padding: 0.85rem 0.7rem;
+  }
+  .ib-cover-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+  .ib-cover-sub {
+    font-size: 0.74rem;
+    margin-bottom: 0.6rem;
+  }
+  .ib-page-heading {
+    font-size: 1.05rem;
+    margin-bottom: 0.45rem;
+  }
+  .ib-page-body,
+  .ib-diff-box {
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+  .ib-page-quote {
+    font-size: 0.8rem;
+  }
+  .drag-card {
+    flex: 0 0 265px;
+  }
+  .tiptap-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tiptap-toolbar .btn {
+    flex: 0 0 auto;
+    min-height: 36px;
+  }
+  .tiptap-surface {
+    min-height: 290px;
+    padding: 1rem;
+  }
+  .tiptap-surface .ProseMirror {
+    min-height: 250px;
+    font-size: 1.12rem;
   }
 }
 
 .editorial-section {
   padding: 4.5rem 0;
   border-bottom: 1px solid var(--border-hairline);
+  content-visibility: auto;
+  contain-intrinsic-size: 420px;
 }
 
 .eyebrow {

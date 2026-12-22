@@ -159,8 +159,11 @@ export async function renderEditorPage(container, writingId, navigate) {
     </div>
   `;
 
-  // Collapsible side panels
+  // Collapsible side panels (auto-collapse left panel on mobile for distraction-free writing)
   const workspaceEl = document.getElementById("editor-workspace");
+  if (window.innerWidth < 1120) {
+    workspaceEl.classList.add("left-collapsed");
+  }
   document.getElementById("toggle-left-panel").addEventListener("click", () => {
     workspaceEl.classList.toggle("left-collapsed");
   });
